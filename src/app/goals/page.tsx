@@ -1,12 +1,29 @@
 import { AddGoalButton } from "@/components/add-goal-button";
-import { GoalCard } from "@/components/goal-card";
+import { GoalYearSection } from "@/components/goal-year-section";
 import { SignOutButton } from "@/components/sign-out-button";
 import { getGoals } from "@/services/goals";
 import { getUser } from "@/services/users";
+import { Goal } from "@/types";
 import Link from "next/link";
+
+function groupGoalsByYear(goals: Goal[]): Map<number, Goal[]> {
+  const grouped = new Map<number, Goal[]>();
+
+  for (const goal of goals) {
+    const year = new Date(goal.created_at).getFullYear();
+    const existing = grouped.get(year) || [];
+    grouped.set(year, [...existing, goal]);
+  }
+
+  return grouped;
+}
 
 export default async function GoalsPage() {
   const [goals, user] = await Promise.all([getGoals(), getUser()]);
+
+  const goalsByYear = groupGoalsByYear(goals);
+  const sortedYears = Array.from(goalsByYear.keys()).sort((a, b) => b - a);
+  const currentYear = new Date().getFullYear();
 
   return (
     <div>
@@ -14,14 +31,26 @@ export default async function GoalsPage() {
         <h1>Welcome, {user?.username}</h1>
         <SignOutButton />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
-        {goals && goals.map((goal) => <GoalCard key={goal.id} goal={goal} />)}
-        {goals && goals.length === 0 && (
-          <p>No goals found. Add a goal to get started.</p>
-        )}
-        <Link href="/goals/new" className="h-full">
+
+      <div className="p-4 space-y-6">
+        <Link href="/goals/new">
           <AddGoalButton />
         </Link>
+
+        {goals.length === 0 && (
+          <p className="text-muted-foreground">
+            No goals found. Add a goal to get started.
+          </p>
+        )}
+
+        {sortedYears.map((year) => (
+          <GoalYearSection
+            key={year}
+            year={year}
+            goals={goalsByYear.get(year)!}
+            defaultOpen={year === currentYear}
+          />
+        ))}
       </div>
     </div>
   );
