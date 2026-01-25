@@ -8,6 +8,7 @@ import { toast } from "sonner";
 interface GoalCardActionsProps {
   id: string;
   name: string;
+  editable: boolean;
   onIncrement: (id: string) => Promise<void>;
   onDecrement: (id: string) => Promise<void>;
 }
@@ -15,6 +16,7 @@ interface GoalCardActionsProps {
 export function GoalCardActions({
   id,
   name,
+  editable,
   onIncrement,
   onDecrement,
 }: GoalCardActionsProps) {
@@ -49,6 +51,8 @@ export function GoalCardActions({
       setIsLoading(false);
     }
   };
+
+  if (!editable) return null;
 
   return (
     <div

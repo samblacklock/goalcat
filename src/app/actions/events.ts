@@ -5,7 +5,28 @@ import { revalidatePath } from "next/cache";
 
 export type EventType = "INCREMENT" | "DECREMENT";
 
+async function validateGoalYear(goalId: string) {
+  const supabase = createServerSupabaseClient();
+
+  const { data: goal, error } = await supabase
+    .from("goals")
+    .select("created_at")
+    .eq("id", goalId)
+    .single();
+
+  if (error || !goal) throw new Error("Goal not found");
+
+  const goalYear = new Date(goal.created_at).getFullYear();
+  const currentYear = new Date().getFullYear();
+
+  if (goalYear !== currentYear) {
+    throw new Error("Goals can only be modified in the year they were created");
+  }
+}
+
 export async function incrementGoal(goalId: string) {
+  await validateGoalYear(goalId);
+
   const supabase = createServerSupabaseClient();
 
   const { error } = await supabase.from("events").insert({
@@ -20,6 +41,8 @@ export async function incrementGoal(goalId: string) {
 }
 
 export async function decrementGoal(goalId: string) {
+  await validateGoalYear(goalId);
+
   const supabase = createServerSupabaseClient();
 
   const { error } = await supabase.from("events").insert({

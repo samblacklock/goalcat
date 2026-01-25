@@ -11,6 +11,9 @@ interface GoalCardProps {
 
 export function GoalCard({ goal }: GoalCardProps) {
   const progress = (goal.count / goal.target) * 100;
+  const goalYear = new Date(goal.created_at).getFullYear();
+  const currentYear = new Date().getFullYear();
+  const editable = goalYear === currentYear;
 
   return (
     <Card
@@ -42,6 +45,7 @@ export function GoalCard({ goal }: GoalCardProps) {
       <GoalCardActions
         id={goal.id}
         name={goal.name}
+        editable={editable}
         onIncrement={incrementGoal}
         onDecrement={decrementGoal}
       />
