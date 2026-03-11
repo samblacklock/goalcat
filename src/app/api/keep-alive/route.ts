@@ -1,9 +1,12 @@
-import { createServerSupabaseClient } from "@/utils/supabase/createServerSupabaseClient";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    const supabase = createServerSupabaseClient();
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
     // Simple query that will keep the connection alive
     await supabase.from("goals").select("count(*)", { count: "exact" });
 
